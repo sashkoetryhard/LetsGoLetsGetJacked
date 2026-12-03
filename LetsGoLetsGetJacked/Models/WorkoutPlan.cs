@@ -10,6 +10,6 @@ namespace LetsGoLetsGetJacked.Models
         public string Name { get; set; } = null!;
         [StringLength(200)]
         public string? Description { get; set; }
-        public int? UserId { get; set; }
+        public string? UserId { get; set; }
     }
 }
