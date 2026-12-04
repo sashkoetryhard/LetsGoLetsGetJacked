@@ -1,6 +1,7 @@
 using LetsGoLetsGetJacked.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using LetsGoLetsGetJacked.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -12,6 +13,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.AddScoped<ExerciseRepository>();
+builder.Services.AddScoped<WorkoutPlanRepository>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
