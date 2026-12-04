@@ -1,0 +1,40 @@
+﻿using LetsGoLetsGetJacked.Models;
+using Microsoft.EntityFrameworkCore;
+using LetsGoLetsGetJacked.Data;
+namespace LetsGoLetsGetJacked.Repositories
+{
+    public class WorkoutPlanRepository
+    {
+        private readonly ApplicationDbContext context;
+        public WorkoutPlanRepository(ApplicationDbContext context)
+        {
+            this.context = context;
+        }
+        public async Task<List<WorkoutPlan>> GetByUserIdAsync(string userId)
+        {
+            return await context.WorkoutPlans
+                .Where(wp => wp.UserId == userId)
+                .ToListAsync();
+        }
+        public async Task<WorkoutPlan?> GetByIdAsync(int id, string userId)
+        {
+            return await context.WorkoutPlans.FirstOrDefaultAsync(wp => wp.Id == id && wp.UserId == userId);
+        }
+        public async Task AddAsync(WorkoutPlan workoutPlan)
+        {
+            await context.WorkoutPlans.AddAsync(workoutPlan);
+        }
+        public void Update(WorkoutPlan workoutPlan)
+        {
+            context.WorkoutPlans.Update(workoutPlan);
+        }
+        public void Delete(WorkoutPlan workoutPlan)
+        {
+            context.WorkoutPlans.Remove(workoutPlan);
+        }
+        public async Task SaveChangesAsync()
+        {
+            await context.SaveChangesAsync();
+        }
+    }
+}
