@@ -5,9 +5,11 @@ namespace LetsGoLetsGetJacked.Services
     public class WorkoutPlanService
     {
         private readonly WorkoutPlanRepository workoutPlanRepository;
-        public WorkoutPlanService(WorkoutPlanRepository workoutPlanRepository)
+        private readonly ExerciseRepository exerciseRepository;
+        public WorkoutPlanService(WorkoutPlanRepository workoutPlanRepository, ExerciseRepository exerciseRepository)
         {
             this.workoutPlanRepository = workoutPlanRepository;
+            this.exerciseRepository = exerciseRepository;
         }
         public async Task<List<WorkoutPlan>> GetUserPlansAsync(string userId)
         {
@@ -28,6 +30,31 @@ namespace LetsGoLetsGetJacked.Services
             if (workoutPlan == null) return;
             workoutPlanRepository.Delete(workoutPlan);
             await workoutPlanRepository.SaveChangesAsync();
+        }
+        public async Task<List<WorkoutPlanExercise>> GetPlanExercisesAsync(int planId, string userId)
+        {
+            return await workoutPlanRepository.GetPlanExercisesAsync(planId, userId);
+        }
+        public async Task<bool> AddExerciseToPlanAsync(int planId, int exerciseId, string userId)
+        {
+            var plan = await workoutPlanRepository.GetByIdAsync(planId, userId);
+            if(plan == null) return false;
+            var exercise = await exerciseRepository.GetByIdAsync(exerciseId);
+            if (exercise == null) return false;
+            var existingExercises = await workoutPlanRepository.GetPlanExercisesAsync(planId, userId);
+            var workoutPlanExercise = new WorkoutPlanExercise
+            {
+                WorkoutPlanId = planId,
+                ExerciseId = exerciseId,
+                Order = existingExercises.Count + 1
+            };
+            await workoutPlanRepository.AddPlanExerciseAsync(workoutPlanExercise);
+            await workoutPlanRepository.SaveChangesAsync();
+            return true;
+        }
+        public async Task<List<Exercise>> GetAvailableExercisesAsync()
+        {
+            return await exerciseRepository.GetAllAsync();
         }
     }
 }

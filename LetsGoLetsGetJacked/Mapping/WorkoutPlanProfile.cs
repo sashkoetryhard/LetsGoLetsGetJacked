@@ -8,6 +8,8 @@ namespace LetsGoLetsGetJacked.Mapping
         public WorkoutPlanProfile()
         {
             CreateMap<WorkoutPlan, WorkoutPlanViewModel>().ReverseMap();
+            CreateMap<WorkoutPlanExercise, WorkoutPlanExerciseViewModel>()
+                .ForMember(em => em.ExerciseName, mf => mf.MapFrom(en => en.Exercise.Name));
         }
     }
 }

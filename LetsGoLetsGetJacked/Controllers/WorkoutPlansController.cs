@@ -4,6 +4,7 @@ using LetsGoLetsGetJacked.Services;
 using LetsGoLetsGetJacked.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 namespace LetsGoLetsGetJacked.Controllers
 {
@@ -30,6 +31,9 @@ namespace LetsGoLetsGetJacked.Controllers
             var plan = await workoutPlanService.GetPlanAsync(id, userId);
             if (plan == null) return NotFound();
             var viewModel = mapper.Map<WorkoutPlanViewModel>(plan);
+            var exercises = await workoutPlanService.GetPlanExercisesAsync(id, userId);
+            viewModel.Exercises = mapper.Map<List<WorkoutPlanExerciseViewModel>>(exercises);
+            ViewBag.AvailableExercises = new SelectList(await workoutPlanService.GetAvailableExercisesAsync(), "Id", "Name");
             return View(viewModel);
         }
         [HttpGet]
@@ -46,6 +50,15 @@ namespace LetsGoLetsGetJacked.Controllers
             workoutPlan.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             await workoutPlanService.CreatePlanAsync(workoutPlan);
             return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddExercise(int id, WorkoutPlanViewModel model)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var result = await workoutPlanService.AddExerciseToPlanAsync(id, model.SelectedExerciseId, userId);
+            if (!result) return NotFound();
+            return RedirectToAction(nameof(Details), new { id });
         }
     }
 }
