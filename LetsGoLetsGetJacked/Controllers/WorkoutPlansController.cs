@@ -60,5 +60,14 @@ namespace LetsGoLetsGetJacked.Controllers
             if (!result) return NotFound();
             return RedirectToAction(nameof(Details), new { id });
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveExercise(int id, int exerciseId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var result = await workoutPlanService.RemoveExerciseFromPlanAsync(id, exerciseId, userId);
+            if (!result) return NotFound();
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 }

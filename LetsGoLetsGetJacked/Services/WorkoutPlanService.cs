@@ -56,5 +56,13 @@ namespace LetsGoLetsGetJacked.Services
         {
             return await exerciseRepository.GetAllAsync();
         }
+        public async Task<bool> RemoveExerciseFromPlanAsync(int planId, int exerciseId, string userId)
+        {
+            var workoutPlanExercise = await workoutPlanRepository.GetPlanExerciseAsync(planId, exerciseId, userId);
+            if (workoutPlanExercise == null) return false;
+            workoutPlanRepository.DeletePlanExercise(workoutPlanExercise);
+            await workoutPlanRepository.SaveChangesAsync();
+            return true;
+        }
     }
 }

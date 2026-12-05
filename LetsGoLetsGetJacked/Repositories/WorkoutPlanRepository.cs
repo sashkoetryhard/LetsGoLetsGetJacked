@@ -28,6 +28,11 @@ namespace LetsGoLetsGetJacked.Repositories
                 .OrderBy(wpe => wpe.Order)
                 .ToListAsync();
         }
+        public async Task<WorkoutPlanExercise?> GetPlanExerciseAsync(int planId, int exerciseId, string userId)
+        {
+            return await context.WorkoutPlanExercises
+                .FirstOrDefaultAsync(wpe => wpe.WorkoutPlanId == planId && wpe.ExerciseId == exerciseId && wpe.WorkoutPlan.UserId == userId);
+        }
         public async Task AddPlanExerciseAsync(WorkoutPlanExercise workoutPlanExercise)
         {
             await context.WorkoutPlanExercises.AddAsync(workoutPlanExercise);
@@ -43,6 +48,10 @@ namespace LetsGoLetsGetJacked.Repositories
         public void Delete(WorkoutPlan workoutPlan)
         {
             context.WorkoutPlans.Remove(workoutPlan);
+        }
+        public void DeletePlanExercise(WorkoutPlanExercise workoutPlanExercise)
+        {
+            context.WorkoutPlanExercises.Remove(workoutPlanExercise);
         }
         public async Task SaveChangesAsync()
         {

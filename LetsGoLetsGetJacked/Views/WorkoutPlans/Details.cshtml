@@ -19,7 +19,12 @@ else
     <ol>
         @foreach(var exercise in Model.Exercises)
         {
-            <li>@exercise.ExerciseName</li>
+            <li class="mb-2">
+                @exercise.ExerciseName
+                <form asp-action="RemoveExercise" asp-route-id="@Model.Id" asp-route-exerciseId="@exercise.ExerciseId" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-sm ms-2">Remove</button>
+                </form>
+            </li>
         }
     </ol>
 }
@@ -31,7 +36,7 @@ else
             <option value="">-- Select an exercise --</option>
         </select>
     </div>
-    <button type="submit" class="btn btn-primary">Add Exercise</button>
+    <button class="btn btn-primary">Add Exercise</button>
 </form>
 <div class="mt-3">
     <a asp-action="Index" class="btn btn-secondary">Back to Plans</a>
