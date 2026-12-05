@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using LetsGoLetsGetJacked.Repositories;
 using LetsGoLetsGetJacked.Mapping;
+using LetsGoLetsGetJacked.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -16,6 +17,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddScoped<ExerciseRepository>();
 builder.Services.AddScoped<WorkoutPlanRepository>();
+builder.Services.AddScoped<WorkoutPlanService>();
 builder.Services.AddAutoMapper(cfg => { }, typeof(WorkoutPlanProfile));
 builder.Services.AddControllersWithViews();
 
