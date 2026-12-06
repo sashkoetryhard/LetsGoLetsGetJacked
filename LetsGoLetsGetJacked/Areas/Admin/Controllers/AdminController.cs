@@ -21,5 +21,27 @@ namespace LetsGoLetsGetJacked.Areas.Admin.Controllers
             ViewBag.TotalWorkoutSessions = await context.WorkoutSessions.CountAsync();
             return View();
         }
+        public async Task<IActionResult> Exercises()
+        {
+            var exercises = await context.Exercises.ToListAsync();
+            return View(exercises);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteExercise(int id)
+        {
+            var exercise = await context.Exercises.FindAsync(id);
+            if(exercise == null)
+            {
+                return NotFound();
+            }
+            var planExercises = await context.WorkoutPlanExercises
+                .Where(wpe => wpe.ExerciseId == id)
+                .ToListAsync();
+            context.WorkoutPlanExercises.RemoveRange(planExercises);
+            context.Exercises.Remove(exercise);
+            await context.SaveChangesAsync();
+            return RedirectToAction(nameof(Exercises));
+        }
     }
 }
