@@ -1,5 +1,39 @@
 ﻿@{
-    ViewData["Title"] = "Admin Area";
+    ViewData["Title"] = "Admin Dashboard";
 }
-<h1>Admin Area</h1>
-<p>Welcome to the administration section!</p>
+<h1>Admin Dashboard</h1>
+<p>Welcome to the administration section of LetsGoLetsGetJacked.</p>
+<div class="row mt-4">
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Users</h5>
+                <h2>@ViewBag.TotalUsers</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Exercises</h5>
+                <h2>@ViewBag.TotalExercises</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Workout Plans</h5>
+                <h2>@ViewBag.TotalWorkoutPlans</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>Total Workout Sessions</h5>
+                <h2>@ViewBag.TotalWorkoutSessions</h2>
+            </div>
+        </div>
+    </div>
+</div>
