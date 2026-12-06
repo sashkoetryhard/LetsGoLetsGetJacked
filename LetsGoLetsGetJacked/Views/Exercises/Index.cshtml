@@ -1,9 +1,10 @@
-﻿@model IEnumerable<LetsGoLetsGetJacked.Models.Exercise>
+﻿@using System.Security.Claims;
+@model IEnumerable<LetsGoLetsGetJacked.Models.Exercise>
 @{
     ViewData["Title"] = "My Exercises";
 }
 <h1>My Exercises</h1>
-@if (User.IsInRole("Administrator"))
+@if (User.Identity != null && User.Identity.IsAuthenticated)
 {
     <p>
         <a asp-action="Create" class="btn btn-primary">Add Exercise</a>
@@ -30,7 +31,7 @@ else
                     <td>@exercise.Name</td>
                     <td>@exercise.MuscleGroup</td>
                     <td>
-                        @if(User.IsInRole("Administrator"))
+                        @if(User.Identity!=null && User.Identity.IsAuthenticated && User.FindFirstValue(ClaimTypes.NameIdentifier) == exercise.UserId)
                         {
                             <a asp-action="Edit" asp-route-id="@exercise.Id" class="btn btn-warning btn-sm">Edit</a>
                             <a asp-action="Delete" asp-route-id="@exercise.Id" class="btn btn-danger btn-sm">Delete</a>

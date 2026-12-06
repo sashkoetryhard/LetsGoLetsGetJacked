@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using LetsGoLetsGetJacked.Models;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 namespace LetsGoLetsGetJacked.Controllers
 {
     public class ExercisesController : Controller
@@ -15,42 +16,54 @@ namespace LetsGoLetsGetJacked.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var exercises = await _context.Exercises.ToListAsync();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var exercises = await _context.Exercises
+                .Where(ui => ui.UserId == null || ui.UserId == userId)
+                .ToListAsync();
             return View(exercises);
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         public IActionResult Create()
         {
             return View();
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Exercise exercise)
         {
             if(ModelState.IsValid)
             {
+                if(User.IsInRole("Administrator"))
+                {
+                    exercise.UserId = null;
+                }
+                else
+                {
+                    exercise.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                }
                 _context.Add(exercise);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(exercise);
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
-            var exercise = await _context.Exercises.FindAsync(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
             if (exercise == null)
             {
                 return NotFound();
             }
             return View(exercise);
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Exercise exercise)
@@ -59,39 +72,53 @@ namespace LetsGoLetsGetJacked.Controllers
             {
                 return NotFound();
             }
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var existingExercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
+            if(existingExercise == null)
+            {
+                return NotFound();
+            }
             if (ModelState.IsValid)
             {
-                _context.Update(exercise);
+                existingExercise.Name = exercise.Name;
+                existingExercise.MuscleGroup = exercise.MuscleGroup;
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(exercise);
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
-            var exercise = await _context.Exercises.FirstOrDefaultAsync(e => e.Id == id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
             if (exercise == null)
             {
                 return NotFound();
             }
             return View(exercise);
         }
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var exercise = await _context.Exercises.FindAsync(id);
-            if (exercise != null)
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
+            if (exercise == null)
             {
-                _context.Exercises.Remove(exercise);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+            var planExercises = await _context.WorkoutPlanExercises
+                .Where(wpe => wpe.ExerciseId == id)
+                .ToListAsync();
+            _context.WorkoutPlanExercises.RemoveRange(planExercises);
+            _context.Exercises.Remove(exercise);
+            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
     }

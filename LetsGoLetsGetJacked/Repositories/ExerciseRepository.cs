@@ -18,6 +18,12 @@ namespace LetsGoLetsGetJacked.Repositories
         {
             return await context.Exercises.FindAsync(id);
         }
+        public async Task<List<Exercise>> GetAvailableForUserAsync(string userId)
+        {
+            return await context.Exercises
+                .Where(ui => ui.UserId == null || ui.UserId == userId)
+                .ToListAsync();
+        }
         public async Task AddAsync(Exercise exercise)
         {
             await context.Exercises.AddAsync(exercise);

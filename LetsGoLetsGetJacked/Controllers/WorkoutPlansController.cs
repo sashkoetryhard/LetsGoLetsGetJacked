@@ -33,7 +33,7 @@ namespace LetsGoLetsGetJacked.Controllers
             var viewModel = mapper.Map<WorkoutPlanViewModel>(plan);
             var exercises = await workoutPlanService.GetPlanExercisesAsync(id, userId);
             viewModel.Exercises = mapper.Map<List<WorkoutPlanExerciseViewModel>>(exercises);
-            ViewBag.AvailableExercises = new SelectList(await workoutPlanService.GetAvailableExercisesAsync(), "Id", "Name");
+            ViewBag.AvailableExercises = new SelectList(await workoutPlanService.GetAvailableExercisesAsync(userId), "Id", "Name");
             return View(viewModel);
         }
         [HttpGet]

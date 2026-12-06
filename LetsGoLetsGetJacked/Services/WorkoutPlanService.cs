@@ -40,7 +40,7 @@ namespace LetsGoLetsGetJacked.Services
             var plan = await workoutPlanRepository.GetByIdAsync(planId, userId);
             if(plan == null) return false;
             var exercise = await exerciseRepository.GetByIdAsync(exerciseId);
-            if (exercise == null) return false;
+            if (exercise == null || (exercise.UserId != null && exercise.UserId != userId)) return false;
             var existingExercises = await workoutPlanRepository.GetPlanExercisesAsync(planId, userId);
             var workoutPlanExercise = new WorkoutPlanExercise
             {
@@ -52,9 +52,9 @@ namespace LetsGoLetsGetJacked.Services
             await workoutPlanRepository.SaveChangesAsync();
             return true;
         }
-        public async Task<List<Exercise>> GetAvailableExercisesAsync()
+        public async Task<List<Exercise>> GetAvailableExercisesAsync(string userId)
         {
-            return await exerciseRepository.GetAllAsync();
+            return await exerciseRepository.GetAvailableForUserAsync(userId);
         }
         public async Task<bool> RemoveExerciseFromPlanAsync(int planId, int exerciseId, string userId)
         {
