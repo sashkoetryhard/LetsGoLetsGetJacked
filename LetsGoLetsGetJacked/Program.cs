@@ -5,7 +5,6 @@ using LetsGoLetsGetJacked.Repositories;
 using LetsGoLetsGetJacked.Mapping;
 using LetsGoLetsGetJacked.Services;
 var builder = WebApplication.CreateBuilder(args);
-
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -18,11 +17,16 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 builder.Services.AddScoped<ExerciseRepository>();
 builder.Services.AddScoped<WorkoutPlanRepository>();
 builder.Services.AddScoped<WorkoutPlanService>();
+builder.Services.AddScoped<RoleSeeder>();
 builder.Services.AddAutoMapper(cfg => { }, typeof(WorkoutPlanProfile));
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
-
+using(var scope = app.Services.CreateScope())
+{
+    var roleSeeder = scope.ServiceProvider.GetRequiredService<RoleSeeder>();
+    await roleSeeder.SeedRolesAsync();
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
