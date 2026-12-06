@@ -3,6 +3,7 @@ using LetsGoLetsGetJacked.Data;
 using Microsoft.EntityFrameworkCore;
 using LetsGoLetsGetJacked.Models;
 using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.AspNetCore.Authorization;
 namespace LetsGoLetsGetJacked.Controllers
 {
     public class ExercisesController : Controller
@@ -17,10 +18,12 @@ namespace LetsGoLetsGetJacked.Controllers
             var exercises = await _context.Exercises.ToListAsync();
             return View(exercises);
         }
+        [Authorize(Roles = "Administrator")]
         public IActionResult Create()
         {
             return View();
         }
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Exercise exercise)
@@ -33,6 +36,7 @@ namespace LetsGoLetsGetJacked.Controllers
             }
             return View(exercise);
         }
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -46,6 +50,7 @@ namespace LetsGoLetsGetJacked.Controllers
             }
             return View(exercise);
         }
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Exercise exercise)
@@ -62,6 +67,7 @@ namespace LetsGoLetsGetJacked.Controllers
             }
             return View(exercise);
         }
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -75,6 +81,7 @@ namespace LetsGoLetsGetJacked.Controllers
             }
             return View(exercise);
         }
+        [Authorize(Roles = "Administrator")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

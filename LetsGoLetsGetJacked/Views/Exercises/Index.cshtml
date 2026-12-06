@@ -3,9 +3,12 @@
     ViewData["Title"] = "My Exercises";
 }
 <h1>My Exercises</h1>
-<p>
-    <a asp-action="Create" class="btn btn-primary">Add Exercise</a>
-</p>
+@if (User.IsInRole("Administrator"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Add Exercise</a>
+    </p>
+}
 @if (!Model.Any())
 {
     <p>You have no exercises</p>
@@ -27,8 +30,11 @@ else
                     <td>@exercise.Name</td>
                     <td>@exercise.MuscleGroup</td>
                     <td>
-                        <a asp-action="Edit" asp-route-id="@exercise.Id" class="btn btn-warning btn-sm">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@exercise.Id" class="btn btn-danger btn-sm">Delete</a>
+                        @if(User.IsInRole("Administrator"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@exercise.Id" class="btn btn-warning btn-sm">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@exercise.Id" class="btn btn-danger btn-sm">Delete</a>
+                        }
                     </td>
                 </tr>
             }
