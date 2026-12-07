@@ -14,13 +14,17 @@ namespace LetsGoLetsGetJacked.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var exercises = await _context.Exercises
-                .Where(ui => ui.UserId == null || ui.UserId == userId)
-                .ToListAsync();
-            return View(exercises);
+            var exercises = _context.Exercises
+                .Where(ui => ui.UserId == null || ui.UserId == userId);
+            if(!string.IsNullOrEmpty(searchString))
+            {
+                exercises = exercises.Where(n => n.Name.Contains(searchString) || n.MuscleGroup.Contains(searchString));
+            }
+            ViewData["CurrentFilter"] = searchString;
+            return View(await exercises.ToListAsync());
         }
         [Authorize]
         public IActionResult Create()
