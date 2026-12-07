@@ -14,8 +14,9 @@ namespace LetsGoLetsGetJacked.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index(string searchString)
+        public async Task<IActionResult> Index(string searchString, int pageNumber = 1)
         {
+            int pageSize = 6;
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var exercises = _context.Exercises
                 .Where(ui => ui.UserId == null || ui.UserId == userId);
@@ -23,8 +24,16 @@ namespace LetsGoLetsGetJacked.Controllers
             {
                 exercises = exercises.Where(n => n.Name.Contains(searchString) || n.MuscleGroup.Contains(searchString));
             }
+            int totalExercises = await exercises.CountAsync();
+            var exercisesList = await exercises
+                .OrderBy(n => n.Name)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = Math.Ceiling(totalExercises / (double)pageSize);
             ViewData["CurrentFilter"] = searchString;
-            return View(await exercises.ToListAsync());
+            return View(exercisesList);
         }
         [Authorize]
         public IActionResult Create()

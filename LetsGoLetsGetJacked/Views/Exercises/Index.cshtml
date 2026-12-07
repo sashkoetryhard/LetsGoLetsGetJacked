@@ -48,4 +48,20 @@ else
             }
         </tbody>
     </table>
+    @if(ViewBag.TotalPages > 1)
+    {
+        <div class="mt-3">
+            @if(ViewBag.CurrentPage > 1)
+            {
+                <a asp-action="Index" asp-route-pageNumber="@(ViewBag.CurrentPage-1)" asp-route-searchString="@ViewData["CurrentFilter"]" class="btn btn-outline-primary">Previous</a>
+            }
+            <span class="mx-2">
+                Page @ViewBag.CurrentPage of @ViewBag.TotalPages
+            </span>
+            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+            {
+                <a asp-action="Index" asp-route-pageNumber="@(ViewBag.CurrentPage+1)" asp-route-searchString="@ViewData["CurrentFilter"]" class="btn btn-outline-primary">Next</a>
+            }
+        </div>
+    }
 }
