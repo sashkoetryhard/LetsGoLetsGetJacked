@@ -19,6 +19,7 @@ builder.Services.AddScoped<WorkoutPlanRepository>();
 builder.Services.AddScoped<WorkoutPlanService>();
 builder.Services.AddScoped<RoleSeeder>();
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddScoped<ExerciseSeeder>();
 builder.Services.AddAutoMapper(cfg => { }, typeof(WorkoutPlanProfile));
 builder.Services.AddControllersWithViews();
 
@@ -32,6 +33,11 @@ using(var scope = app.Services.CreateScope())
 {
     var adminSeeder = scope.ServiceProvider.GetRequiredService<AdminSeeder>();
     await adminSeeder.SeedAdminAsync();
+}
+using(var scope = app.Services.CreateScope())
+{
+    var exerciseSeeder = scope.ServiceProvider.GetRequiredService<ExerciseSeeder>();
+    await exerciseSeeder.SeedExercisesAsync();
 }
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
