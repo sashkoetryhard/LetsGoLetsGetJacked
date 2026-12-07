@@ -72,12 +72,13 @@ namespace LetsGoLetsGetJacked.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddSet(WorkoutSet workoutSet)
         {
-            var workout = await _context.WorkoutSessions.FirstOrDefaultAsync(i => i.Id == workoutSet.WorkoutSessionId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var workout = await _context.WorkoutSessions.FirstOrDefaultAsync(i => i.Id == workoutSet.WorkoutSessionId && i.UserId == userId);
             if (workout == null)
             {
                 return NotFound();
             }
-            if(!await _context.Exercises.AnyAsync(i => i.Id == workoutSet.ExerciseId))
+            if(!await _context.Exercises.AnyAsync(i => i.Id == workoutSet.ExerciseId && (i.UserId == null || i.UserId == userId)))
             {
                 ModelState.AddModelError(nameof(workoutSet.ExerciseId), "Please enter a valid exercise.");
             }
