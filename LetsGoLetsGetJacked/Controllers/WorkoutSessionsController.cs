@@ -52,14 +52,20 @@ namespace LetsGoLetsGetJacked.Controllers
             }
             return View(workout);
         }
+        [Authorize]
         public async Task<IActionResult> AddSet(int id)
         {
-            var workout = await _context.WorkoutSessions.Include(s => s.Sets).FirstOrDefaultAsync(i => i.Id == id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var workout = await _context.WorkoutSessions.Include(s => s.Sets).FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
             if (workout == null)
             {
                 return NotFound();
             }
-            ViewData["Exercises"] = new SelectList(await _context.Exercises.OrderBy(n => n.Name).ToListAsync(), "Id", "Name");
+            var exercises = await _context.Exercises
+                .Where(ui => ui.UserId == null || ui.UserId == userId)
+                .OrderBy(n => n.Name)
+                .ToListAsync();
+            ViewData["Exercises"] = new SelectList(exercises, "Id", "Name");
             var workoutSet = new WorkoutSet
             {
                 WorkoutSessionId = workout.Id,
@@ -89,7 +95,7 @@ namespace LetsGoLetsGetJacked.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Details), new { id = workoutSet.WorkoutSessionId });
             }
-            ViewData["Exercises"] = new SelectList(await _context.Exercises.OrderBy(n => n.Name).ToListAsync(), "Id", "Name", workoutSet.ExerciseId); ;
+            ViewData["Exercises"] = new SelectList(await _context.Exercises.Where(ui => ui.UserId == null || ui.UserId == userId).OrderBy(n => n.Name).ToListAsync(), "Id", "Name", workoutSet.ExerciseId); ;
             ViewData["WorkoutName"] = workout.Name;
             return View(workoutSet);
         }

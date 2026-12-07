@@ -23,14 +23,14 @@ namespace LetsGoLetsGetJacked.Areas.Admin.Controllers
         }
         public async Task<IActionResult> Exercises()
         {
-            var exercises = await context.Exercises.ToListAsync();
+            var exercises = await context.Exercises.Where(ui => ui.UserId == null).ToListAsync();
             return View(exercises);
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteExercise(int id)
         {
-            var exercise = await context.Exercises.FindAsync(id);
+            var exercise = await context.Exercises.FirstOrDefaultAsync(ui => ui.Id == id && ui.UserId == null);
             if(exercise == null)
             {
                 return NotFound();
