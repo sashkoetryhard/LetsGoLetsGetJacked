@@ -1,24 +1,27 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using LetsGoLetsGetJacked.Data;
 using LetsGoLetsGetJacked.Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using LetsGoLetsGetJacked.Services;
 namespace LetsGoLetsGetJacked.Controllers
 {
     [Authorize]
     public class WorkoutSessionsController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        public WorkoutSessionsController(ApplicationDbContext context)
+        private readonly WorkoutSessionService workoutSessionService;
+        public WorkoutSessionsController(WorkoutSessionService workoutSessionService)
         {
-            _context = context;
+            this.workoutSessionService = workoutSessionService;
         }
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var workouts = await _context.WorkoutSessions.Where(u => u.UserId == userId).OrderByDescending(d => d.Date).ToListAsync();
+            if (userId == null)
+            {
+                return Challenge();
+            }
+            var workouts = await workoutSessionService.GetUserWorkoutSessionsAsync(userId);
             return View(workouts);
         }
         public IActionResult Create()
@@ -31,9 +34,12 @@ namespace LetsGoLetsGetJacked.Controllers
         {
             if (ModelState.IsValid)
             {
-                workoutSession.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                _context.WorkoutSessions.Add(workoutSession);
-                await _context.SaveChangesAsync();
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (userId == null)
+                {
+                    return Challenge();
+                }
+                await workoutSessionService.CreateAsync(workoutSession, userId);
                 return RedirectToAction(nameof(Index));
             }
             return View(workoutSession);
@@ -45,7 +51,11 @@ namespace LetsGoLetsGetJacked.Controllers
                 return NotFound();
             }
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var workout = await _context.WorkoutSessions.Include(s => s.Sets).ThenInclude(e => e.Exercise).FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+            var workout = await workoutSessionService.GetWorkoutAsync(id.Value, userId);
             if (workout == null)
             {
                 return NotFound();
@@ -56,15 +66,16 @@ namespace LetsGoLetsGetJacked.Controllers
         public async Task<IActionResult> AddSet(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var workout = await _context.WorkoutSessions.Include(s => s.Sets).FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+            var workout = await workoutSessionService.GetWorkoutAsync(id, userId);
             if (workout == null)
             {
                 return NotFound();
             }
-            var exercises = await _context.Exercises
-                .Where(ui => ui.UserId == null || ui.UserId == userId)
-                .OrderBy(n => n.Name)
-                .ToListAsync();
+            var exercises = await workoutSessionService.GetAvailableExercisesAsync(userId);
             ViewData["Exercises"] = new SelectList(exercises, "Id", "Name");
             var workoutSet = new WorkoutSet
             {
@@ -79,23 +90,27 @@ namespace LetsGoLetsGetJacked.Controllers
         public async Task<IActionResult> AddSet(WorkoutSet workoutSet)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var workout = await _context.WorkoutSessions.FirstOrDefaultAsync(i => i.Id == workoutSet.WorkoutSessionId && i.UserId == userId);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+            var workout = await workoutSessionService.GetWorkoutAsync(workoutSet.WorkoutSessionId, userId);
             if (workout == null)
             {
                 return NotFound();
             }
-            if(!await _context.Exercises.AnyAsync(i => i.Id == workoutSet.ExerciseId && (i.UserId == null || i.UserId == userId)))
+            if(!await workoutSessionService.IsExerciseAvailableAsync(workoutSet.ExerciseId, userId))
             {
                 ModelState.AddModelError(nameof(workoutSet.ExerciseId), "Please enter a valid exercise.");
             }
             if (ModelState.IsValid)
             {
-                workoutSet.Id = 0;
-                _context.WorkoutSets.Add(workoutSet);
-                await _context.SaveChangesAsync();
+                var added = await workoutSessionService.AddSetAsync(workoutSet, userId);
+                if (!added) return NotFound();
                 return RedirectToAction(nameof(Details), new { id = workoutSet.WorkoutSessionId });
             }
-            ViewData["Exercises"] = new SelectList(await _context.Exercises.Where(ui => ui.UserId == null || ui.UserId == userId).OrderBy(n => n.Name).ToListAsync(), "Id", "Name", workoutSet.ExerciseId); ;
+            var exercises = await workoutSessionService.GetAvailableExercisesAsync(userId);
+            ViewData["Exercises"] = new SelectList(exercises, "Id", "Name", workoutSet.ExerciseId); ;
             ViewData["WorkoutName"] = workout.Name;
             return View(workoutSet);
         }
