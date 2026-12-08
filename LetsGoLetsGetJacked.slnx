@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="LetsGoLetsGetJacked.Tests/LetsGoLetsGetJacked.Tests.csproj" Id="7af6ce24-b337-4a21-a2d5-09d1177f047f" />
   <Project Path="LetsGoLetsGetJacked/LetsGoLetsGetJacked.csproj" />
 </Solution>
