@@ -20,6 +20,7 @@ builder.Services.AddScoped<WorkoutPlanService>();
 builder.Services.AddScoped<RoleSeeder>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<ExerciseSeeder>();
+builder.Services.AddScoped<ExerciseService>();
 builder.Services.AddAutoMapper(cfg => { }, typeof(WorkoutPlanProfile));
 builder.Services.AddControllersWithViews();
 

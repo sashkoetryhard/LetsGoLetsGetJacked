@@ -125,5 +125,77 @@ namespace LetsGoLetsGetJacked.Tests
             Assert.True(result);
             Assert.Empty(context.WorkoutPlanExercises);
         }
+        [Fact]
+        public async Task AddAsync_AddsExercise()
+        {
+            using var context = GetDatabase();
+            var repository = new ExerciseRepository(context);
+            var service = new ExerciseService(repository);
+            var exercise = new Exercise
+            {
+                Name = "Bench Press",
+                MuscleGroup = "Chest",
+                UserId = null
+            };
+            await service.AddAsync(exercise);
+            Assert.Single(context.Exercises);
+            Assert.Equal("Bench Press", context.Exercises.First().Name);
+        }
+        [Fact]
+        public async Task GetByIdAsync_ReturnsCorrectExercise()
+        {
+            using var context = GetDatabase();
+            var exercise = new Exercise
+            {
+                Name = "Squat",
+                MuscleGroup = "Legs",
+                UserId = null
+            };
+            context.Exercises.Add(exercise);
+            await context.SaveChangesAsync();
+            var repository = new ExerciseRepository(context);
+            var service = new ExerciseService(repository);
+            var result = await service.GetByIdAsync(exercise.Id);
+            Assert.NotNull(result);
+            Assert.Equal("Squat", result.Name);
+            Assert.Equal("Legs", result.MuscleGroup);
+        }
+        [Fact]
+        public async Task UpdateAsync_UpdatesExercise()
+        {
+            using var context = GetDatabase();
+            var exercise = new Exercise
+            {
+                Name = "Squat",
+                MuscleGroup = "Legs",
+                UserId = null
+            };
+            context.Exercises.Add(exercise);
+            await context.SaveChangesAsync();
+            var repository = new ExerciseRepository(context);
+            var service = new ExerciseService(repository);
+            exercise.Name = "Front Squat";
+            await service.UpdateAsync(exercise);
+            var result = await context.Exercises.FindAsync(exercise.Id);
+            Assert.NotNull(result);
+            Assert.Equal("Front Squat", result.Name);
+        }
+        [Fact]
+        public async Task DeleteAsync_RemovesExercise()
+        {
+            using var context = GetDatabase();
+            var exercise = new Exercise
+            {
+                Name = "Bench Press",
+                MuscleGroup = "Chest",
+                UserId = null
+            };
+            context.Exercises.Add(exercise);
+            await context.SaveChangesAsync();
+            var repository = new ExerciseRepository(context);
+            var service = new ExerciseService(repository);
+            await service.DeleteAsync(exercise);
+            Assert.Empty(context.Exercises);
+        }
     }
 }

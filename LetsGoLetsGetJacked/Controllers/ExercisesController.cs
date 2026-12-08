@@ -3,6 +3,7 @@ using LetsGoLetsGetJacked.Data;
 using Microsoft.EntityFrameworkCore;
 using LetsGoLetsGetJacked.Models;
 using Microsoft.EntityFrameworkCore.Query;
+using LetsGoLetsGetJacked.Services;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 namespace LetsGoLetsGetJacked.Controllers
@@ -10,9 +11,11 @@ namespace LetsGoLetsGetJacked.Controllers
     public class ExercisesController : Controller
     {
         private readonly ApplicationDbContext _context;
-        public ExercisesController(ApplicationDbContext context)
+        private readonly ExerciseService exerciseService;
+        public ExercisesController(ApplicationDbContext context, ExerciseService exerciseService)
         {
             _context = context;
+            this.exerciseService = exerciseService;
         }
         public async Task<IActionResult> Index(string searchString, int pageNumber = 1)
         {
@@ -55,8 +58,7 @@ namespace LetsGoLetsGetJacked.Controllers
                 {
                     exercise.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 }
-                _context.Add(exercise);
-                await _context.SaveChangesAsync();
+                await exerciseService.AddAsync(exercise);
                 return RedirectToAction(nameof(Index));
             }
             return View(exercise);
@@ -69,8 +71,8 @@ namespace LetsGoLetsGetJacked.Controllers
                 return NotFound();
             }
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
-            if (exercise == null)
+            var exercise = await exerciseService.GetByIdAsync(id.Value);
+            if (exercise == null || exercise.UserId != userId)
             {
                 return NotFound();
             }
@@ -86,8 +88,8 @@ namespace LetsGoLetsGetJacked.Controllers
                 return NotFound();
             }
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var existingExercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
-            if(existingExercise == null)
+            var existingExercise = await exerciseService.GetByIdAsync(id);
+            if(existingExercise == null || existingExercise.UserId != userId)
             {
                 return NotFound();
             }
@@ -95,7 +97,7 @@ namespace LetsGoLetsGetJacked.Controllers
             {
                 existingExercise.Name = exercise.Name;
                 existingExercise.MuscleGroup = exercise.MuscleGroup;
-                await _context.SaveChangesAsync();
+                await exerciseService.UpdateAsync(existingExercise);
                 return RedirectToAction(nameof(Index));
             }
             return View(exercise);
@@ -108,8 +110,8 @@ namespace LetsGoLetsGetJacked.Controllers
                 return NotFound();
             }
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
-            if (exercise == null)
+            var exercise = await exerciseService.GetByIdAsync(id.Value);
+            if (exercise == null || exercise.UserId != userId)
             {
                 return NotFound();
             }
@@ -121,8 +123,8 @@ namespace LetsGoLetsGetJacked.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var exercise = await _context.Exercises.FirstOrDefaultAsync(i => i.Id == id && i.UserId == userId);
-            if (exercise == null)
+            var exercise = await exerciseService.GetByIdAsync(id);
+            if (exercise == null || exercise.UserId != userId)
             {
                 return NotFound();
             }
@@ -130,8 +132,7 @@ namespace LetsGoLetsGetJacked.Controllers
                 .Where(wpe => wpe.ExerciseId == id)
                 .ToListAsync();
             _context.WorkoutPlanExercises.RemoveRange(planExercises);
-            _context.Exercises.Remove(exercise);
-            await _context.SaveChangesAsync();
+            await exerciseService.DeleteAsync(exercise);
             return RedirectToAction(nameof(Index));
         }
     }
